@@ -188,6 +188,7 @@
   App.openEntity = function (key, id, preset) {
     const ent = App.entities[key];
     if (!ent) return;
+    if (App.cloud && !App.cloud.canWrite()) { App.cloud.ensureWrite('Modifier'); return; }
     if (ent.openForm) return ent.openForm(id);
 
     const existing = id ? App.db.find(key, id) : null;

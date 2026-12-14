@@ -226,6 +226,102 @@
       const wrap = el('div', 'view-body');
       root.appendChild(wrap);
 
+      // ---- Mode Supabase / utilisateurs ----
+      if (App.cloud && App.cloud.isReady()) {
+        const cloudCard = el('section', 'card pad-card');
+        const p = App.cloud.profile() || {};
+        const roleLabel = App.cloud.isAdmin() ? 'Administrateur' : 'Lecture seule';
+        cloudCard.innerHTML = '<div class="card-head"><h2>' + App.icon('user', 18) + ' Compte connecté</h2>' +
+          '<p>Données partagées sur Supabase. Les modifications sont réservées à l\'administrateur.</p></div>' +
+          '<div class="data-zone">' +
+            '<div class="data-stat"><span>E-mail</span><b>' + esc((p.email || App.cloud.currentUser()?.email || '')) + '</b></div>' +
+            '<div class="data-stat"><span>Rôle</span><b>' + esc(roleLabel) + '</b></div>' +
+            '<div class="data-stat"><span>Synchronisation</span><b>' + esc(App.cloud.syncStatus || 'connecté') + '</b></div>' +
+          '</div>' +
+          '<div class="data-actions">' +
+            '<button type="button" class="btn ghost" id="cloudLogoutBtn">' + App.icon('lock') + '<span>Se déconnecter</span></button>' +
+          '</div>';
+        wrap.appendChild(cloudCard);
+        cloudCard.querySelector('#cloudLogoutBtn').onclick = function () { App.cloud.signOut(); };
+
+        if (App.cloud.isAdmin()) {
+          const usersCard = el('section', 'card pad-card');
+          usersCard.innerHTML = '<div class="card-head"><h2>' + App.icon('user', 18) + ' Utilisateurs</h2>' +
+            '<p>Ajoutez des utilisateurs et gérez leurs rôles. Les utilisateurs non administrateurs sont en lecture seule.</p></div>' +
+            '<div class="form-grid" style="padding:18px 22px 0">' +
+              '<div class="fld"><label>Nom</label><input id="nuNom" class="input" placeholder="Nom complet"></div>' +
+              '<div class="fld"><label>E-mail</label><input id="nuEmail" class="input" type="email" placeholder="utilisateur@exemple.com"></div>' +
+              '<div class="fld"><label>Mot de passe provisoire</label><input id="nuPass" class="input" type="password" placeholder="6 caractères minimum"></div>' +
+              '<div class="fld"><label>Rôle</label><select id="nuRole" class="input"><option value="user">Utilisateur (lecture seule)</option><option value="admin">Administrateur</option></select></div>' +
+            '</div>' +
+            '<div class="data-actions"><button type="button" class="btn primary" id="nuCreate">' + App.icon('plus') + '<span>Créer l\'utilisateur</span></button>' +
+            '<small class="muted" id="nuHint" style="align-self:center">Nécessite la fonction Edge <code>admin-create-user</code> déployée sur Supabase.</small></div>' +
+            '<div id="usersList" style="padding:0 0 8px"></div>';
+          wrap.appendChild(usersCard);
+
+          const renderUsers = async function () {
+            const box = usersCard.querySelector('#usersList');
+            box.innerHTML = '<div class="empty" style="padding:18px">Chargement…</div>';
+            try {
+              const users = await App.cloud.listUsers();
+              if (!users.length) { box.innerHTML = '<div class="empty" style="padding:18px">Aucun utilisateur.</div>'; return; }
+              box.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Actif</th><th></th></tr></thead><tbody>' +
+                users.map(function (u) {
+                  const me = App.cloud.currentUser() && App.cloud.currentUser().id === u.id;
+                  return '<tr>' +
+                    '<td>' + esc(u.nom || '—') + (me ? ' <span class="badge ok">vous</span>' : '') + '</td>' +
+                    '<td>' + esc(u.email || '') + '</td>' +
+                    '<td>' + (u.role === 'admin' ? '<span class="badge info">Admin</span>' : '<span class="badge">Lecture seule</span>') + '</td>' +
+                    '<td>' + (u.actif ? '<span class="badge ok">Actif</span>' : '<span class="badge danger">Désactivé</span>') + '</td>' +
+                    '<td class="row-actions">' +
+                      (!me ? '<button type="button" class="btn ghost sm" data-role="' + esc(u.id) + '" data-role-val="' + (u.role === 'admin' ? 'user' : 'admin') + '">' + (u.role === 'admin' ? 'Passer lecteur' : 'Passer admin') + '</button>' : '') +
+                      (!me ? '<button type="button" class="btn ghost sm" data-toggle="' + esc(u.id) + '" data-active="' + (u.actif ? '0' : '1') + '">' + (u.actif ? 'Désactiver' : 'Activer') + '</button>' : '') +
+                    '</td>' +
+                  '</tr>';
+                }).join('') + '</tbody></table></div>';
+              box.querySelectorAll('[data-role]').forEach(function (btn) {
+                btn.onclick = async function () {
+                  try { await App.cloud.updateProfile(btn.dataset.role, { role: btn.dataset.roleVal }); App.toast('Rôle mis à jour.'); renderUsers(); }
+                  catch (e) { App.toast(e.message || 'Erreur rôle.', 'err'); }
+                };
+              });
+              box.querySelectorAll('[data-toggle]').forEach(function (btn) {
+                btn.onclick = async function () {
+                  try { await App.cloud.updateProfile(btn.dataset.toggle, { actif: btn.dataset.active === '1' }); App.toast('Utilisateur mis à jour.'); renderUsers(); }
+                  catch (e) { App.toast(e.message || 'Erreur mise à jour.', 'err'); }
+                };
+              });
+            } catch (e) {
+              box.innerHTML = '<div class="empty" style="padding:18px;color:#b91c1c">Erreur: ' + esc(e.message || 'chargement impossible') + '</div>';
+            }
+          };
+
+          usersCard.querySelector('#nuCreate').onclick = async function () {
+            const nom = usersCard.querySelector('#nuNom').value.trim();
+            const email = usersCard.querySelector('#nuEmail').value.trim();
+            const password = usersCard.querySelector('#nuPass').value;
+            const role = usersCard.querySelector('#nuRole').value;
+            if (!email || !password) { App.toast('E-mail et mot de passe requis.', 'err'); return; }
+            const btn = usersCard.querySelector('#nuCreate');
+            btn.disabled = true;
+            try {
+              await App.cloud.createUser({ email: email, password: password, nom: nom, role: role });
+              usersCard.querySelector('#nuNom').value = '';
+              usersCard.querySelector('#nuEmail').value = '';
+              usersCard.querySelector('#nuPass').value = '';
+              App.toast('Utilisateur créé.');
+              renderUsers();
+            } catch (e) {
+              App.toast('Création impossible : ' + (e.message || 'erreur') + '. Vérifiez que la fonction Edge admin-create-user est déployée.', 'err', 5000);
+            } finally {
+              btn.disabled = false;
+            }
+          };
+          renderUsers();
+        }
+      }
+
+
       const card = el('section', 'card pad-card');
       card.innerHTML = '<div class="card-head"><h2>' + App.icon('setting', 18) + ' Identité de l\'entreprise</h2><p>Ces informations apparaissent sur les devis, bons de commande, décomptes et situations.</p></div>';
 
@@ -419,7 +515,7 @@
       wrap.appendChild(card);
 
       /* ---------------- Sécurité ---------------- */
-      if (App.security) {
+      if (App.security && !(App.cloud && App.cloud.isReady())) {
         const security = App.security;
         const secEnabled = security.isEnabled();
         const secCard = el('section', 'card pad-card');
@@ -536,51 +632,56 @@
       const actions = el('div', 'data-actions');
       const exp = el('button', 'btn ghost', App.icon('download') + '<span>Exporter une sauvegarde JSON</span>');
       exp.onclick = App.exportJSON;
-      const imp = el('button', 'btn ghost', App.icon('upload') + '<span>Importer une sauvegarde</span>');
-      const fileInp = el('input');
-      fileInp.type = 'file';
-      fileInp.accept = 'application/json,.json';
-      fileInp.style.display = 'none';
-      imp.onclick = function () { fileInp.click(); };
-      fileInp.onchange = async function () {
-        const f = fileInp.files && fileInp.files[0];
-        if (!f) return;
-        if (App.security && !(await App.security.confirmWrite('Importer une sauvegarde'))) { fileInp.value = ''; return; }
-        App.importJSON(f).then(function () {
-          App.toast('Sauvegarde restaurée.');
-          App.render();
-        }).catch(function () {
-          App.toast('Fichier de sauvegarde invalide.', 'err');
-        });
-        fileInp.value = '';
-      };
-      const reset = el('button', 'btn ghost', App.icon('chart') + '<span>Recharger la démonstration</span>');
-      reset.onclick = function () {
-        App.confirm({ title: 'Recharger la démonstration', message: 'Toutes vos données actuelles seront remplacées par le jeu de démonstration. Exportez d\'abord si nécessaire.', confirmLabel: 'Recharger', danger: false }).then(async function (ok) {
-          if (!ok) return;
-          if (App.security && !(await App.security.confirmWrite('Recharger les données de démonstration'))) return;
-          App.db.reset();
-          App.toast('Données de démonstration rechargées.');
-          App.render();
-        });
-      };
-      const wipe = el('button', 'btn danger-soft', App.icon('trash') + '<span>Remettre à zéro</span>');
-      wipe.onclick = function () {
-        App.confirm({
-          title: 'Remettre à zéro',
-          message: 'Supprimer définitivement tous les chantiers, tâches, articles, mouvements de stock, fournisseurs, devis, commandes, décomptes, personnel, essais béton et documents saisis dans ce navigateur ? L\'identité de l\'entreprise, le logo et le verrouillage sont conservés. Cette action est irréversible : exportez d\'abord une sauvegarde si nécessaire.',
-          confirmLabel: 'Tout supprimer'
-        }).then(async function (ok) {
-          if (!ok) return;
-          if (App.security && !(await App.security.confirmWrite('Remettre toutes les données à zéro'))) return;
-          App.db.wipe();
-          App.state.chantierId = 'all';
-          App.toast('Toutes les données saisies ont été supprimées.');
-          if (location.hash && location.hash !== '#/dashboard') location.hash = '#/dashboard';
-          else App.render();
-        });
-      };
-      actions.append(exp, imp, reset, wipe, fileInp);
+      actions.appendChild(exp);
+
+      const readOnly = App.cloud && App.cloud.isReadOnly();
+      if (!readOnly) {
+        const imp = el('button', 'btn ghost', App.icon('upload') + '<span>Importer une sauvegarde</span>');
+        const fileInp = el('input');
+        fileInp.type = 'file';
+        fileInp.accept = 'application/json,.json';
+        fileInp.style.display = 'none';
+        imp.onclick = function () { if (App.cloud && !App.cloud.canWrite()) { App.cloud.ensureWrite('Importer'); return; } fileInp.click(); };
+        fileInp.onchange = async function () {
+          const f = fileInp.files && fileInp.files[0];
+          if (!f) return;
+          if (App.security && !(await App.security.confirmWrite('Importer une sauvegarde'))) { fileInp.value = ''; return; }
+          App.importJSON(f).then(function () {
+            App.toast('Sauvegarde restaurée.');
+            App.render();
+          }).catch(function () {
+            App.toast('Fichier de sauvegarde invalide.', 'err');
+          });
+          fileInp.value = '';
+        };
+        const reset = el('button', 'btn ghost', App.icon('chart') + '<span>Recharger la démonstration</span>');
+        reset.onclick = function () {
+          App.confirm({ title: 'Recharger la démonstration', message: 'Toutes vos données actuelles seront remplacées par le jeu de démonstration. Exportez d\'abord si nécessaire.', confirmLabel: 'Recharger', danger: false }).then(async function (ok) {
+            if (!ok) return;
+            if (App.security && !(await App.security.confirmWrite('Recharger les données de démonstration'))) return;
+            App.db.reset();
+            App.toast('Données de démonstration rechargées.');
+            App.render();
+          });
+        };
+        const wipe = el('button', 'btn danger-soft', App.icon('trash') + '<span>Remettre à zéro</span>');
+        wipe.onclick = function () {
+          App.confirm({
+            title: 'Remettre à zéro',
+            message: 'Supprimer définitivement tous les chantiers, tâches, articles, mouvements de stock, fournisseurs, devis, commandes, décomptes, personnel, essais béton et documents saisis dans ce navigateur ? L\'identité de l\'entreprise, le logo et le verrouillage sont conservés. Cette action est irréversible : exportez d\'abord une sauvegarde si nécessaire.',
+            confirmLabel: 'Tout supprimer'
+          }).then(async function (ok) {
+            if (!ok) return;
+            if (App.security && !(await App.security.confirmWrite('Remettre toutes les données à zéro'))) return;
+            App.db.wipe();
+            App.state.chantierId = 'all';
+            App.toast('Toutes les données saisies ont été supprimées.');
+            if (location.hash && location.hash !== '#/dashboard') location.hash = '#/dashboard';
+            else App.render();
+          });
+        };
+        actions.append(imp, reset, wipe, fileInp);
+      }
       data.appendChild(actions);
       wrap.appendChild(data);
 

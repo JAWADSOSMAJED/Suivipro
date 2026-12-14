@@ -7,8 +7,8 @@
   const { uid, n, sum, addDays, todayISO, monthYear } = App;
 
   const KEY = 'chantierpro_web_v1';
-  const STORE_VERSION = 8;
-  const COLLECTIONS = ['chantiers', 'taches', 'avancements', 'fournisseurs', 'articles', 'mouvements', 'devis', 'commandes', 'sousTraitants', 'situations', 'decomptes', 'documents', 'personnel', 'essaisBeton', 'rapportsQuotidien'];
+  const STORE_VERSION = 9;
+  const COLLECTIONS = ['chantiers', 'taches', 'avancements', 'fournisseurs', 'articles', 'mouvements', 'devis', 'commandes', 'sousTraitants', 'situations', 'decomptes', 'documents', 'personnel', 'essaisBeton', 'rapportsQuotidien', 'engins'];
 
   const DEFAULT_DOC_RUBRIQUES = ['Bureau d\'étude', 'Topographe', 'Laboratoire', 'Divers', 'Maître d\'ouvrage'];
   const DEFAULT_STOCK_FAMILLES = ['Ciment', 'Tout-venant', 'Briques', 'Treillis soudé', 'Sable', 'Divers'];
@@ -190,7 +190,59 @@
     ];
   }
 
-  /* Mise à niveau des données existantes (v1 → v2 : logo ; v3 : sous-onglets documentaires ; v4 : personnel ; v5 : essais béton ; v8 : rapports quotidiens). */
+  /* Parc d'engins : matériel de chantier, affectation et suivi d'entretien. */
+  function demoEngins() {
+    const A = (d) => addDays(todayISO(), d);
+    return [
+      {
+        id: 'eng1', nom: 'Pelle mécanique CAT 320', type: 'Pelle mécanique',
+        marque: 'Caterpillar', modele: '320D', immatriculation: 'AB-1234-CD',
+        chantierId: 'ch_cedres', statut: 'En service', responsable: 'Karim Benali',
+        dateAchat: A(-420), heures: 1240, carburant: 'Gazole', coutJournalier: 3200,
+        dateControle: A(-18), prochaineVisite: A(12),
+        assurance: 'Contrat entretien Caterpillar — échéance décembre',
+        notes: 'Vidange programmée lors de la prochaine visite. Pneus avant à contrôler.'
+      },
+      {
+        id: 'eng2', nom: 'Nacelle élévatrice Star 10', type: 'Nacelle élévatrice',
+        marque: 'Haulotte', modele: 'Star 10', immatriculation: 'NAC-027',
+        chantierId: 'ch_agence', statut: 'En service', responsable: 'Sophie Martin',
+        dateAchat: A(-210), heures: 320, carburant: 'Électrique', coutJournalier: 1800,
+        dateControle: A(-25), prochaineVisite: A(5),
+        assurance: 'Assurance matériel AXA — police 2026',
+        notes: 'Utilisée pour la pose des menuiseries en façade.'
+      },
+      {
+        id: 'eng3', nom: 'Pompe à béton Putzmeister', type: 'Pompe à béton',
+        marque: 'Putzmeister', modele: 'M24', immatriculation: 'PM-418-ZZ',
+        chantierId: 'ch_cedres', statut: 'Disponible', responsable: '',
+        dateAchat: A(-700), heures: 860, carburant: 'Gazole', coutJournalier: 4500,
+        dateControle: A(-40), prochaineVisite: A(45),
+        assurance: 'Contrat maintenance Construct',
+        notes: 'Disponible pour les coulages du R+1. Nettoyage après chaque utilisation.'
+      },
+      {
+        id: 'eng4', nom: 'Camion-toupie Mercedes', type: 'Camion-toupie',
+        marque: 'Mercedes', modele: 'Axor', immatriculation: 'CT-902-GG',
+        chantierId: 'ch_ecole', statut: 'En panne', responsable: 'Youssef Amrani',
+        dateAchat: A(-900), heures: 2100, carburant: 'Gazole', coutJournalier: 2400,
+        dateControle: A(-60), prochaineVisite: A(-4),
+        assurance: 'Assurance flotte auto — contrat en cours',
+        notes: 'Panne de pompe à béton signalée le matin. Intervention du garage prévue, engin immobilisé.'
+      },
+      {
+        id: 'eng5', nom: 'Groupe électrogène Cummins', type: 'Groupe électrogène',
+        marque: 'Cummins', modele: 'C90', immatriculation: 'GE-011',
+        chantierId: '', statut: 'En maintenance', responsable: '',
+        dateAchat: A(-510), heures: 540, carburant: 'Gazole', coutJournalier: 900,
+        dateControle: A(-10), prochaineVisite: A(20),
+        assurance: '',
+        notes: 'Révision annuelle en cours. Non affecté, à remettre en service après contrôle.'
+      }
+    ];
+  }
+
+  /* Mise à niveau des données existantes (v1 → v2 : logo ; v3 : sous-onglets documentaires ; v4 : personnel ; v5 : essais béton ; v8 : rapports quotidiens ; v9 : engins). */
   function guessDocRubrique(cat) {
     switch (cat) {
       case 'Contrat': return 'Maître d\'ouvrage';
@@ -276,12 +328,14 @@
     if (!Array.isArray(data.personnel)) data.personnel = demoPersonnel();
     if (!Array.isArray(data.essaisBeton)) data.essaisBeton = [];
     if (!Array.isArray(data.rapportsQuotidien)) data.rapportsQuotidien = [];
+    if (!Array.isArray(data.engins)) data.engins = [];
     if (!data.version || data.version < 3) data.version = 3;
     if (!data.version || data.version < 4) data.version = 4;
     if (!data.version || data.version < 5) data.version = 5;
     if (!data.version || data.version < 6) data.version = 6;
     if (!data.version || data.version < 7) data.version = 7;
     if (!data.version || data.version < 8) data.version = 8;
+    if (!data.version || data.version < 9) data.version = 9;
     return data;
   }
 
@@ -597,7 +651,8 @@
       documents: documents,
       personnel: personnel,
       essaisBeton: demoEssaisBeton(),
-      rapportsQuotidien: demoRapportsQuotidien()
+      rapportsQuotidien: demoRapportsQuotidien(),
+      engins: demoEngins()
     };
   }
 
@@ -611,6 +666,7 @@
     },
     find: function (coll, id) { return this.get(coll).find(function (x) { return x.id === id; }) || null; },
     upsert: function (coll, row) {
+      if (App.cloud && !App.cloud.canWrite()) { if (App.cloud.ensureWrite) App.cloud.ensureWrite('Modifier'); return row; }
       const arr = this.get(coll);
       const i = arr.findIndex(function (x) { return x.id === row.id; });
       if (i >= 0) arr[i] = Object.assign({}, arr[i], row);
@@ -619,6 +675,7 @@
       return row;
     },
     remove: function (coll, id) {
+      if (App.cloud && !App.cloud.canWrite()) { if (App.cloud.ensureWrite) App.cloud.ensureWrite('Supprimer'); return; }
       const arr = this.get(coll);
       const i = arr.findIndex(function (x) { return x.id === id; });
       if (i >= 0) arr.splice(i, 1);
@@ -658,18 +715,28 @@
       return this.data;
     },
     reset: function () {
+      if (App.cloud && !App.cloud.canWrite()) { if (App.cloud.ensureWrite) App.cloud.ensureWrite('R\u00e9initialiser'); return; }
       const sec = this.data && this.data.security;
       this.data = seed();
       if (sec) this.data.security = sec;
       this.persist();
     },
     wipe: function () {
+      if (App.cloud && !App.cloud.canWrite()) { if (App.cloud.ensureWrite) App.cloud.ensureWrite('Remettre \u00e0 z\u00e9ro'); return; }
       const sec = this.data && this.data.security;
       const settings = this.data && this.data.settings ? this.data.settings : defaultSettings();
       this.data = { version: STORE_VERSION, settings: settings };
       if (sec) this.data.security = sec;
       COLLECTIONS.forEach(function (c) { db.data[c] = []; });
       this.persist();
+    },
+    normalize: function () {
+      if (!this.data || typeof this.data !== 'object') this.data = emptyStore();
+      if (!this.data.settings) this.data.settings = defaultSettings();
+      migrate(this.data);
+      COLLECTIONS.forEach(function (c) { if (!Array.isArray(db.data[c])) db.data[c] = []; });
+      if (!this.data.version) this.data.version = STORE_VERSION;
+      return this.data;
     }
   });
 
@@ -761,6 +828,7 @@
       case 'decomptes': return (row.numero || '') + (row.client ? ' — ' + row.client : '');
       case 'essaisBeton': return (row.reference || '') + (row.typeBeton ? (row.reference ? ' — ' : '') + row.typeBeton : '');
       case 'rapportsQuotidien': return (row.date ? fmtDate(row.date) : '') + (row.reference ? ' — ' + row.reference : '') + (row.chantierId ? ' — ' + App.chantierLabel(row.chantierId) : '');
+      case 'engins': return (row.nom || '') + (row.type ? ' — ' + row.type : '') + (row.immatriculation ? ' — ' + row.immatriculation : '');
       default: return row.nom || row.numero || row.designation || row.id;
     }
   };
@@ -940,6 +1008,7 @@
 
   App.importJSON = function (file) {
     return new Promise(function (resolve, reject) {
+      if (App.cloud && !App.cloud.canWrite()) { reject(new Error('Lecture seule')); return; }
       const fr = new FileReader();
       fr.onload = function () {
         try {
@@ -949,7 +1018,9 @@
           if (!Array.isArray(obj.personnel)) obj.personnel = [];
           if (!Array.isArray(obj.essaisBeton)) obj.essaisBeton = [];
           if (!Array.isArray(obj.rapportsQuotidien)) obj.rapportsQuotidien = [];
-          db.data = migrate(obj);
+          if (!Array.isArray(obj.engins)) obj.engins = [];
+          db.data = obj;
+          db.normalize();
           delete db.data.security; /* on conserve le verrouillage de ce navigateur */
           if (sec) db.data.security = sec;
           COLLECTIONS.forEach(function (c) { if (!Array.isArray(db.data[c])) db.data[c] = []; });
@@ -969,6 +1040,7 @@
   };
 
   App.deleteRow = async function (coll, id) {
+    if (App.cloud && !App.cloud.canWrite()) { App.cloud.ensureWrite('Supprimer'); return; }
     const ent = App.entities[coll];
     const label = ent ? ent.singular || 'élément' : 'élément';
     const ok = await App.confirm({

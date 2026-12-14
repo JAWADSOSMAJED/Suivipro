@@ -10,6 +10,7 @@
     { label: 'Pilotage', items: [
       { route: 'dashboard', label: 'Tableau de bord', icon: 'home' },
       { route: 'chantiers', label: 'Chantiers', icon: 'hammer' },
+      { route: 'engins', label: 'Gestion des engins', icon: 'hammer' },
       { route: 'planning', label: 'Planning', icon: 'calendar' },
       { route: 'rapportQuotidien', label: 'Rapport quotidien', icon: 'file' },
       { route: 'avancement', label: 'Avancement', icon: 'chart' }
@@ -88,8 +89,17 @@
   }
   App.applyBanner = applyBanner;
 
-  function renderNav() {    const nav = $('#nav');
-    nav.innerHTML = NAV.map(function (g) {
+  function navItems() {
+    const items = NAV.map(function (g) { return { label: g.label, items: g.items.slice() }; });
+    if (App.cloud && App.cloud.isAdmin()) {
+      items[items.length - 1].items.unshift({ route: 'utilisateurs', label: 'Utilisateurs', icon: 'user' });
+    }
+    return items;
+  }
+
+  function renderNav() {
+    const nav = $('#nav');
+    nav.innerHTML = navItems().map(function (g) {
       return '<div class="nav-group"><span class="nav-label">' + esc(g.label) + '</span>' +
         g.items.map(function (it) {
           return '<a class="nav-item" href="#/' + it.route + '" data-route="' + it.route + '">' + App.icon(it.icon, 18) + '<span>' + esc(it.label) + '</span></a>';
@@ -112,7 +122,9 @@
     const raw = location.hash.replace(/^#\/?/, '');
     if (!raw) return { route: 'dashboard', param: null };
     const parts = raw.split('/');
-    return { route: parts[0], param: parts[1] || null };
+    let route = parts[0];
+    if (route === 'utilisateurs') route = 'parametres';
+    return { route: route, param: parts[1] || null };
   }
 
   function render() {
@@ -140,13 +152,15 @@
     document.title = 'ChantierPro — SOSMAJED — ' + title;
     applyBanner();
 
+    const rawRoute = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'dashboard';
     $$('.nav-item').forEach(function (a) {
-      a.classList.toggle('active', a.dataset.route === route || (route === 'chantier' && a.dataset.route === 'chantiers'));
+      a.classList.toggle('active', a.dataset.route === route || a.dataset.route === rawRoute || (route === 'chantier' && a.dataset.route === 'chantiers'));
     });
 
     const quick = $('#btnQuick');
-    quick.style.display = view.onNew && !view.hideQuick ? '' : 'none';
-    quick.onclick = function () { if (view.onNew) view.onNew(); };
+    const readOnly = App.cloud && App.cloud.isReadOnly();
+    quick.style.display = (!readOnly && view.onNew && !view.hideQuick) ? '' : 'none';
+    quick.onclick = function () { if (readOnly) { App.cloud.ensureWrite('Créer'); return; } if (view.onNew) view.onNew(); };
 
     populateChantierFilter();
     const container = $('#view');
@@ -160,13 +174,50 @@
 
   function init() {
     App.db.load();
+    if (App.cloud && App.cloud.hasConfig()) {
+      App.cloud.boot(function () {
+        // recharger les données après login cloud
+        if (App.db.data) { /* déjà chargé par cloud */ }
+        start();
+      });
+      return;
+    }
     if (App.security && App.security.gate(start)) return;
     start();
+  }
+
+  function updateRoleUI() {
+    const readOnly = App.cloud && App.cloud.isReadOnly();
+    const quick = $('#btnQuick');
+    if (quick && readOnly) quick.style.display = 'none';
+    const exp = $('#btnExport');
+    if (exp) exp.style.display = '';
+    const foot = $('#storageFoot');
+    if (App.cloud && App.cloud.isReady()) {
+      App.cloud.updateStatus();
+      let box = document.getElementById('cloudUserBox');
+      if (!box) {
+        box = el('div');
+        box.id = 'cloudUserBox';
+        box.className = 'cloud-user-box';
+        const side = document.querySelector('.sidebar-foot');
+        if (side) side.appendChild(box);
+      }
+      const p = App.cloud.profile() || {};
+      const nom = esc(App.cloud.labelUser() || 'Utilisateur');
+      const role = App.cloud.isAdmin() ? 'Administrateur' : 'Lecture seule';
+      box.innerHTML = '<div class="cloud-user-name">' + nom + '</div>' +
+        '<div class="cloud-user-role">' + esc(role) + '</div>' +
+        '<button type="button" class="btn ghost sm" id="btnLogout">Déconnexion</button>';
+      const lo = document.getElementById('btnLogout');
+      if (lo) lo.onclick = function () { App.cloud.signOut(); };
+    }
   }
 
   function start() {
     renderNav();
     applyLogo();
+    updateRoleUI();
 
     $('#chantierFilter').addEventListener('change', function () {
       App.state.chantierId = this.value;

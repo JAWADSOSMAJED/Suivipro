@@ -659,9 +659,18 @@
     const d = App.db.find('documents', id);
     if (!d) return;
     const ch = d.chantierId ? App.db.find('chantiers', d.chantierId) : null;
+    const avecApercu = !!(d.fichier && d.fichier.dataUrl);
     const body = el('div', 'doc-detail');
-    body.innerHTML = '<div class="doc-detail-head"><span class="doc-big">' + App.icon('file', 28) + '</span><div><h3>' + esc(d.nom) + '</h3><p class="muted">' + esc(App.docRubrique(d)) + ' · ' + esc(d.categorie) + ' · version ' + esc(d.version || '1.0') + '</p></div>' + badgeHTML(App.docStatut(d)) + '</div>' +
-      '<dl class="doc-meta">' +
+    const apercu = avecApercu
+      ? '<div class="doc-preview">' +
+          (String(d.fichier.type || '').indexOf('image/') === 0
+            ? '<img src="' + d.fichier.dataUrl + '" alt="Aperçu du document">'
+            : '<span class="doc-file-icon">' + App.icon('file', 46) + '</span>' +
+              '<span class="doc-preview-name">' + esc(d.fichier.name || 'Fichier joint') + '</span>' +
+              '<small class="muted">Aperçu indisponible — utilisez « Ouvrir ».</small>') +
+        '</div>'
+      : '';
+    const infos = '<dl class="doc-meta">' +
         '<div><dt>Sous-onglet</dt><dd>' + esc(App.docRubrique(d)) + '</dd></div>' +
         '<div><dt>Chantier</dt><dd>' + (ch ? esc(ch.nom) : '—') + '</dd></div>' +
         '<div><dt>Date</dt><dd>' + fmtDate(d.date) + '</dd></div>' +
@@ -669,11 +678,16 @@
         '<div><dt>Fichier</dt><dd>' + (d.fichier ? esc(d.fichier.name) + ' (' + App.fileSize(d.fichier.size) + ')' : '—') + '</dd></div>' +
         '<div><dt>Lien</dt><dd>' + (d.lien ? '<a href="' + esc(d.lien) + '" target="_blank" rel="noopener">' + esc(d.lien) + '</a>' : '—') + '</dd></div>' +
       '</dl>' +
-      (d.notes ? '<div class="doc-note"><strong>Notes</strong><p>' + esc(d.notes) + '</p></div>' : '') +
-      (d.fichier && d.fichier.dataUrl ? '<div class="doc-preview">' + (String(d.fichier.type || '').indexOf('image/') === 0 ? '<img src="' + d.fichier.dataUrl + '" alt="aperçu">' : App.icon('file', 40)) + '</div>' : '');
+      (d.notes ? '<div class="doc-note"><strong>Notes</strong><p>' + esc(d.notes) + '</p></div>' : '');
+
+    body.innerHTML = '<div class="doc-detail-head"><span class="doc-big">' + App.icon('file', 28) + '</span><div><h3>' + esc(d.nom) + '</h3><p class="muted">' + esc(App.docRubrique(d)) + ' · ' + esc(d.categorie) + ' · version ' + esc(d.version || '1.0') + '</p></div>' + badgeHTML(App.docStatut(d)) + '</div>' +
+      '<div class="doc-detail-grid' + (avecApercu ? ' has-preview' : '') + '">' +
+        apercu +
+        '<div class="doc-info">' + infos + '</div>' +
+      '</div>';
     App.modal({
       title: 'Document',
-      size: 'md',
+      size: avecApercu ? 'lg' : 'md',
       body: body,
       actions: [
         { label: 'Fermer' },

@@ -754,4 +754,123 @@
 
     App.printHTML('Rapports quotidiens', html, { landscape: true });
   };
+
+  /* ---------------- Parc d'engins ---------------- */
+  function enginsSelection() {
+    const chId = App.state && App.state.chantierId;
+    const filtre = chId && chId !== 'all';
+    const all = App.db.get('engins') || [];
+    return (filtre ? all.filter(function (r) { return r.chantierId === chId; }) : all.slice())
+      .sort(function (a, b) { return String(a.nom || '').localeCompare(String(b.nom || ''), 'fr'); });
+  }
+
+  function enginDetail(r, withTitle) {
+    const ch = App.db.find('chantiers', r.chantierId);
+    return (withTitle ? '<div class="doc-title">Engin — ' + esc(r.nom || '—') + '</div>' : '') +
+      '<div class="party">' +
+        '<h4>Identification</h4>' +
+        champDoc('Désignation', r.nom) +
+        champDoc('Type', r.type) +
+        champDoc('Marque / modèle', [r.marque, r.modele].filter(Boolean).join(' ')) +
+        champDoc('Immatriculation / n° de série', r.immatriculation) +
+        champDoc('Chantier d’affectation', ch ? App.chantierLabel(ch.id) : 'Non affecté') +
+        champDoc('Statut', r.statut) +
+        champDoc('Responsable / conducteur', r.responsable) +
+      '</div>' +
+      '<div class="party">' +
+        '<h4>Exploitation et suivi</h4>' +
+        champDoc('Date de mise en service', r.dateAchat ? fmtDate(r.dateAchat) : '') +
+        champDoc('Heures de fonctionnement', r.heures ? num(r.heures) + ' h' : '') +
+        champDoc('Énergie', r.carburant) +
+        champDoc('Coût journalier', r.coutJournalier ? money(r.coutJournalier) : '') +
+        champDoc('Dernier contrôle', r.dateControle ? fmtDate(r.dateControle) : '') +
+        champDoc('Prochaine visite', r.prochaineVisite ? fmtDate(r.prochaineVisite) : '') +
+        champDoc('Assurance / contrat d’entretien', r.assurance) +
+        champDoc('Notes et suivi d’entretien', r.notes) +
+      '</div>';
+  }
+
+  App.printEngin = function (id) {
+    const r = App.db.find('engins', id);
+    if (!r) {
+      App.toast('Engin introuvable.', 'err');
+      return;
+    }
+    const ch = App.db.find('chantiers', r.chantierId);
+    const j = r.prochaineVisite ? App.daysTo(r.prochaineVisite) : null;
+    const html = docHead('FICHE ENGIN', r.nom || '—', App.todayISO(),
+      r.immatriculation ? 'N° ' + esc(r.immatriculation) : null, ch) +
+      '<div class="kpi-doc">' +
+        '<div><span>Statut</span><b>' + esc(r.statut || '—') + '</b></div>' +
+        '<div><span>Heures</span><b>' + (r.heures ? num(r.heures) + ' h' : '—') + '</b></div>' +
+        '<div><span>Prochaine visite</span><b>' + (r.prochaineVisite ? fmtDate(r.prochaineVisite) : '—') + '</b></div>' +
+        '<div><span>Coût / jour</span><b>' + (r.coutJournalier ? money(r.coutJournalier) : '—') + '</b></div>' +
+      '</div>' +
+      enginDetail(r, false) +
+      (j != null && j <= 30
+        ? '<div class="notes"><strong>Échéance :</strong> ' +
+          (j < 0 ? 'visite dépassée de ' + Math.abs(j) + ' jour(s).' : 'visite dans ' + j + ' jour(s).') + '</div>'
+        : '') +
+      '<div class="sign"><div>Responsable du parc</div><div>Visa direction</div></div>' +
+      '<div class="notes">Document généré le ' + fmtDate(App.todayISO()) + ' — ' + esc(soc().nom) +
+        '. Données indicatives à vérifier avant diffusion.</div>';
+    App.printHTML('Fiche engin — ' + (r.nom || ''), html);
+  };
+
+  App.printEngins = function () {
+    const rows = enginsSelection();
+    if (!rows.length) {
+      App.toast('Aucun engin à imprimer pour cette sélection.', 'err');
+      return;
+    }
+    const chId = App.state && App.state.chantierId;
+    const chantier = chId && chId !== 'all' ? App.db.find('chantiers', chId) : null;
+    const enService = rows.filter(function (r) { return r.statut === 'En service'; }).length;
+    const indisponibles = rows.filter(function (r) {
+      return r.statut === 'En panne' || r.statut === 'En maintenance';
+    }).length;
+    const visites = rows.filter(function (r) {
+      return r.prochaineVisite && App.daysTo(r.prochaineVisite) <= 30;
+    }).length;
+
+    const lines = rows.map(function (r) {
+      const j = r.prochaineVisite ? App.daysTo(r.prochaineVisite) : null;
+      const visite = r.prochaineVisite
+        ? fmtDate(r.prochaineVisite) + (j != null && j <= 30
+          ? ' <span style="color:#b45309"><strong>' + (j < 0 ? '(' + Math.abs(j) + ' j de retard)' : '(' + j + ' j)') + '</strong></span>'
+          : '')
+        : '—';
+      return '<tr>' +
+        '<td>' + esc(r.nom || '—') +
+          (r.immatriculation ? '<br><span style="color:#777">' + esc(r.immatriculation) + '</span>' : '') + '</td>' +
+        '<td>' + esc(r.type || '—') + '</td>' +
+        '<td>' + esc(r.chantierId ? App.chantierLabel(r.chantierId) : 'Non affecté') + '</td>' +
+        '<td>' + esc(r.statut || '—') + '</td>' +
+        '<td>' + esc(r.responsable || '—') + '</td>' +
+        '<td class="r">' + (r.heures ? num(r.heures) + ' h' : '—') + '</td>' +
+        '<td>' + visite + '</td>' +
+        '<td class="r">' + (r.coutJournalier ? money(r.coutJournalier) : '—') + '</td>' +
+        '</tr>';
+    }).join('');
+
+    const html = docHead('PARC D’ENGINS', rows.length + ' engin' + (rows.length > 1 ? 's' : ''),
+      App.todayISO(), null, chantier) +
+      '<div class="kpi-doc">' +
+        '<div><span>Engins</span><b>' + rows.length + '</b></div>' +
+        '<div><span>En service</span><b>' + enService + '</b></div>' +
+        '<div><span>Indisponibles</span><b>' + indisponibles + '</b></div>' +
+        '<div><span>Visites à prévoir</span><b>' + visites + '</b></div>' +
+      '</div>' +
+      '<div class="doc-title">Parc d’engins (' + rows.length + ')</div>' +
+      '<table class="lines compact"><thead><tr>' +
+        '<th>Engin</th><th>Type</th><th>Chantier</th><th>Statut</th>' +
+        '<th>Responsable</th><th class="r">Heures</th><th>Prochaine visite</th><th class="r">Coût / jour</th>' +
+      '</tr></thead><tbody>' + lines + '</tbody></table>' +
+      rows.map(function (r) { return enginDetail(r, true); }).join('') +
+      '<div class="sign"><div>Responsable du parc</div><div>Visa direction</div></div>' +
+      '<div class="notes">Document généré le ' + fmtDate(App.todayISO()) + ' — ' + esc(soc().nom) +
+        '. Données indicatives à vérifier avant diffusion.</div>';
+
+    App.printHTML('Parc d’engins', html, { landscape: true });
+  };
 })();
