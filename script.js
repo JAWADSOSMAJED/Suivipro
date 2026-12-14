@@ -105,6 +105,18 @@ supabaseClient.auth.onAuthStateChange(
       afficherSession();
     }
   }
+   function afficherApplication(connecte) {
+    const app = document.getElementById("appContent");
+    const login = document.getElementById("loginSection");
+
+    if (app) {
+        app.style.display = connecte ? "block" : "none";
+    }
+
+    if (login) {
+        login.style.display = connecte ? "none" : "block";
+    }
+}
 );
 
 afficherSession();
