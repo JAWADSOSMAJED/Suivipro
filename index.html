@@ -1,3 +1,35 @@
+
+<div class="login-container">
+  <h1>BTP PROJECT MANAGER</h1>
+  <h2>Connexion utilisateur</h2>
+
+  <form id="loginForm">
+    <input
+      type="email"
+      id="email"
+      placeholder="Adresse e-mail"
+      required
+    >
+
+    <input
+      type="password"
+      id="password"
+      placeholder="Mot de passe"
+      required
+    >
+
+    <button type="submit">Se connecter</button>
+  </form>
+
+  <p id="message"></p>
+
+  <div id="userPanel" hidden>
+    <p id="userInfo"></p>
+    <button id="logoutBtn" type="button">
+      Déconnexion
+    </button>
+  </div>
+</div>
 <!doctype html>
 <html lang="fr">
 <head>
