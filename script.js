@@ -1,35 +1,110 @@
 
-/* ==================================
-   BTP PROJECT MANAGER
-   Connexion Supabase
-================================== */
+/* BTP PROJECT MANAGER
+   AUTHENTIFICATION SUPABASE
+*/
 
-// Informations de connexion
-const SUPABASE_URL = "https://nrhpqljtgwtxhriuqtkc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_S8Uk99pA-kj6uUARJ__9_g_-qNjk3PI";
+const SUPABASE_URL = "VOTRE_PROJECT_URL";
+const SUPABASE_KEY = "VOTRE_PUBLISHABLE_KEY";
 
-// Initialisation
 const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
-// Test de connexion
-async function testerConnexion() {
+const loginForm = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const userPanel = document.getElementById("userPanel");
+const userInfo = document.getElementById("userInfo");
+const logoutBtn = document.getElementById("logoutBtn");
 
-    console.log("Test de connexion Supabase...");
+// Affichage de la session
+async function afficherSession() {
+  const { data, error } =
+    await supabaseClient.auth.getSession();
 
-    const { data, error } = await supabaseClient
-        .from("projets")
-        .select("id")
-        .limit(1);
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
 
-    if (error) {
-        console.error("Erreur :", error.message);
-    } else {
-        console.log("Connexion Supabase réussie !");
-        console.log("Requête exécutée avec succès.");
-    }
+  const session = data.session;
+
+  if (session) {
+    loginForm.hidden = true;
+    userPanel.hidden = false;
+
+    userInfo.textContent =
+      "Utilisateur connecté : " + session.user.email;
+
+    await testerConnexion();
+  } else {
+    loginForm.hidden = false;
+    userPanel.hidden = true;
+  }
 }
 
-testerConnexion();
+// Connexion
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  message.textContent = "Connexion en cours...";
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { error } =
+    await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  message.textContent = "Connexion réussie !";
+  await afficherSession();
+});
+
+// Test de la base de données
+async function testerConnexion() {
+  console.log("Test de connexion Supabase...");
+
+  const { data, error } = await supabaseClient
+    .from("projets")
+    .select("id")
+    .limit(1);
+
+  if (error) {
+    console.error("Erreur base de données :", error);
+    message.textContent = "Erreur d'accès aux projets.";
+  } else {
+    console.log("Connexion Supabase réussie !");
+    console.log("Accès à la table projets autorisé.");
+  }
+}
+
+// Déconnexion
+logoutBtn.addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Vous êtes déconnecté.";
+  await afficherSession();
+});
+
+// Vérification de la session au démarrage
+supabaseClient.auth.onAuthStateChange(
+  (event, session) => {
+    if (event === "SIGNED_OUT" || event === "SIGNED_IN") {
+      afficherSession();
+    }
+  }
+);
+
+afficherSession();
