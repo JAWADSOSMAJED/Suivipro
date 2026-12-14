@@ -553,8 +553,15 @@ select.input { cursor: pointer; }
 .doc-note { background: #f8fafc; border-radius: 10px; padding: 11px 14px; font-size: 12.5px; }
 .doc-note strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 4px; }
 .doc-note p { color: var(--ink-2); line-height: 1.55; }
-.doc-preview { margin-top: 14px; text-align: center; background: #f8fafc; border-radius: 10px; padding: 14px; color: var(--muted); }
-.doc-preview img { max-width: 100%; max-height: 340px; border-radius: 7px; }
+.doc-detail-grid { display: grid; gap: 18px; align-items: start; }
+.doc-detail-grid.has-preview { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+.doc-info { min-width: 0; }
+.doc-info .doc-meta { margin-top: 0; }
+.doc-preview { margin: 0; text-align: center; background: #f8fafc; border: 1px solid var(--line-2); border-radius: 12px; padding: 14px; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 140px; }
+.doc-preview img { display: block; max-width: 100%; max-height: 420px; border-radius: 7px; object-fit: contain; }
+.doc-file-icon { color: var(--accent-2); line-height: 0; }
+.doc-preview-name { font-size: 12.5px; font-weight: 600; color: var(--ink-2); word-break: break-word; }
+.doc-preview small { font-size: 11px; line-height: 1.4; }
 
 /* ---------------- Paramètres ---------------- */
 .logo-settings { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -653,6 +660,8 @@ select.input { cursor: pointer; }
   .toolbar-left .count { margin-left: 2px; }
   .data-zone { gap: 22px; }
   .doc-meta { grid-template-columns: 1fr; }
+  .doc-detail-grid.has-preview { grid-template-columns: 1fr; }
+  .doc-preview img { max-height: 300px; }
 }
 @media (max-width: 700px) {
   .topbar {
@@ -750,14 +759,24 @@ select.input { cursor: pointer; }
   }
   .data-table td:first-child::before { display: none; }
   .data-table td:first-child .cell-val { font-size: 13.5px; font-weight: 600; }
-  .data-table td.actions-col { display: block; padding: 11px 10px 6px; }
+  .data-table td.actions-col {
+    display: block; width: 100%; max-width: none; white-space: normal;
+    padding: 8px 12px 12px; border-top: 1px solid var(--line-2); border-bottom: 0;
+  }
   .data-table td.actions-col::before { display: none; }
   .data-table td[colspan] { display: block; padding: 0; background: transparent; }
   .data-table td[colspan]::before { display: none; }
   .data-table .sub { max-width: none; }
   .data-table .progress-wrap { max-width: 220px; margin-left: auto; }
-  .row-actions { opacity: 1; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
-  .data-table .icon-btn { width: 40px; height: 40px; }
+  .row-actions { opacity: 1; justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+  .data-table .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    width: auto; min-width: 40px; height: 40px; padding: 0 12px;
+    border-color: var(--line); background: #fff; color: var(--ink-2);
+    font-size: 12px; font-weight: 600;
+  }
+  .data-table .icon-btn::after { content: attr(aria-label); }
+  .data-table .icon-btn.danger { color: var(--danger); border-color: #fecaca; }
   /* Champs confortables, sans zoom automatique iOS */
   .input, .search, .line-input, select.input, textarea.input { font-size: 16px; }
   .input { height: 46px; }
@@ -823,3 +842,15 @@ select.input { cursor: pointer; }
 .security-toggle input { width: 17px; height: 17px; margin: 1px 0 0; accent-color: #f59e0b; flex: none; }
 .security-toggle label { font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
 .security-toggle small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; line-height: 1.45; margin-top: 3px; }
+
+/* ---- Supabase / cloud ---- */
+.cloud-user-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; gap:4px; }
+.cloud-user-name { font-size: 12px; font-weight: 700; color: #e7edf6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cloud-user-role { font-size: 11px; color: #93a4bc; }
+.cloud-user-box .btn { margin-top: 6px; align-self: flex-start; }
+#usersList .table-wrap { overflow-x:auto; }
+#usersList td.row-actions { white-space: nowrap; display:flex; gap:6px; flex-wrap:wrap; }
+@media (max-width: 720px) {
+  #usersList td.row-actions { flex-direction: column; align-items: stretch; }
+  #usersList td.row-actions .btn { width: 100%; }
+}
