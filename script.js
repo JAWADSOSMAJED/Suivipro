@@ -3,8 +3,8 @@
    AUTHENTIFICATION SUPABASE
 */
 
-const SUPABASE_URL = "VOTRE_PROJECT_URL";
-const SUPABASE_KEY = "VOTRE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://nrhpqljtgwtxhriuqtkc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_S8Uk99pA-kj6uUARJ__9_g_-qNjk3PI";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
