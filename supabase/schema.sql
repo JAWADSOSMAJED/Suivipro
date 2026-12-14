@@ -115,6 +115,11 @@ create policy "workspace_update_admin" on public.workspace_data
   using (public.is_admin())
   with check (public.is_admin());
 
+-- Grants (nǸcessaires pour l'acc��s via API Supabase)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.workspace_data to authenticated;
+
 -- Ligne initiale (vide) — à exécuter une fois
 insert into public.workspace_data (id, data)
 values ('main', '{"version":9,"settings":{},"chantiers":[],"taches":[],"avancements":[],"fournisseurs":[],"articles":[],"mouvements":[],"devis":[],"commandes":[],"sousTraitants":[],"situations":[],"decomptes":[],"documents":[],"personnel":[],"essaisBeton":[],"rapportsQuotidien":[],"engins":[]}'::jsonb)
