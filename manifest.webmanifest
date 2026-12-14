@@ -1,7 +1,7 @@
 {
   "name": "SOSMAJED · ChantierPro — Gestion de chantier BTP",
   "short_name": "SOSMAJED",
-  "description": "Suivi de chantier BTP : avancement, planning, devis, commandes, stock, sous-traitants et décomptes.",
+  "description": "Suivi de chantier BTP : avancement, planning, rapport quotidien, gestion des engins, devis, commandes, stock, sous-traitants et décomptes.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./index.html#/dashboard",
@@ -12,10 +12,22 @@
   "theme_color": "#0b1220",
   "icons": [
     {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "assets/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo.jpg",
+      "sizes": "458x157",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }

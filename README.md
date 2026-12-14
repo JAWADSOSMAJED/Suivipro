@@ -2,7 +2,7 @@
 
 Application web autonome (HTML/CSS/JavaScript) pour piloter un chantier au quotidien :
 avancement, planning, personnel, fournisseurs, stock, devis, bons de commande,
-sous-traitants, décomptes clients et documentation.
+sous-traitants, décomptes clients, gestion des engins et documentation.
 
 Toutes les données sont enregistrées **dans le navigateur** (localStorage). Aucun serveur,
 aucune base de données et aucune installation ne sont nécessaires. Une sauvegarde JSON
@@ -51,6 +51,7 @@ puis ouvrir <http://localhost:8765>.
 | **Chantiers** | Créer, modifier, supprimer un chantier ; **tranche** et **GH**, **programme** (nombre d'immeubles, type d'immeuble, nombre d'appartements et de magasins) ; fiche détaillée avec budget, avancement, devis, achats, décomptes et documents |
 | **Planning** | **Un planning distinct par tranche** (T1, T2…), chacun avec son Gantt, son bouton « Imprimer la tranche » et son bouton « Nouvelle tâche » ; filtres par statut ; tranche renseignée automatiquement depuis le chantier |
 | **Rapport quotidien** | Journal de chantier par date : chantier, responsable, effectif, heures, météo, travaux réalisés, main-d’œuvre, matériel, livraisons, incidents et observations ; statut Brouillon/Validé, recherche, tri, **impression d’un rapport ou de l’historique complet** |
+| **Gestion des engins** | Parc de matériel : type, marque, modèle, immatriculation, chantier d'affectation, statut (disponible, en service, en panne, maintenance, réservé), responsable, heures de fonctionnement, énergie, coût journalier, contrôles et visites, assurance, notes d'entretien ; recherche, tri, **fiche engin et parc imprimables** |
 | **Avancement** | Lots pondérés modifiables en direct (curseur ou saisie), avancement global recalculé, journal de suivi |
 | **Personnel** | Annuaire complet des contacts : fonction, catégorie, téléphones et email cliquables, adresse, chantier d'affectation, statut, contrat, date d'embauche, contact d'urgence et notes |
 | **Fournisseurs** | Carnet d'adresses complet (contacts, coordonnées, spécialités, notes) |
@@ -64,7 +65,7 @@ puis ouvrir <http://localhost:8765>.
 | **Documentation** | Contrats, plans, PV, assurances, factures ; classement par **sous-onglets** (Bureau d'étude, Topographe, Laboratoire, Divers, Maître d'ouvrage), version, expiration, lien ou pièce jointe, aperçu |
 | **Paramètres** | Logo de l'entreprise, identité, TVA et retenue par défaut, mentions imprimées, sauvegarde/restauration, aide |
 
-Les listes tabulaires proposent la recherche, le tri par colonne, la modification et la suppression.
+Les listes tabulaires proposent la recherche, le tri par colonne, la modification et la suppression. Sur mobile, chaque carte affiche des boutons libellés (**Modifier**, **Consulter**, **Télécharger / ouvrir**, **Supprimer**) au lieu de simples pictogrammes.
 Les chantiers s'affichent sous forme de cartes avec filtres par statut et accès direct à la fiche.
 Le sélecteur **Chantier** de la barre supérieure filtre la plupart des modules.
 
@@ -73,7 +74,8 @@ La page **Documentation** est organisée en **sous-onglets** : *Bureau d'étude*
 un compteur de documents. Le bouton **Sous-onglet** de la barre d'outils permet d'en
 créer de nouveaux ; ils sont enregistrés dans les paramètres et proposés lors de la
 création d'un document. Le sous-onglet actif est utilisé par défaut pour tout nouveau
-document.
+document. Le bouton **Consulter** ouvre une fiche où l'aperçu du fichier joint est placé
+à gauche des métadonnées (au-dessus sur mobile), dans une fenêtre élargie.
 
 Chaque chantier comporte une **tranche** de travaux, un code **GH** et un **programme**
 renseignés à la création : **nombre d'immeubles**, **type d'immeuble** (logements
@@ -95,6 +97,16 @@ observations. Le statut **Brouillon / Validé** permet de distinguer les rapport
 La liste propose la recherche, le tri et deux impressions : **Imprimer le rapport**
 (historique filtré selon le chantier sélectionné) ou **Imprimer ce rapport** depuis les
 actions d'une ligne. Les Rapports quotidiens font partie de la sauvegarde JSON.
+
+L'onglet **Gestion des engins** recense le parc de matériel de l'entreprise. Chaque engin
+porte sa désignation, son type, sa marque, son modèle, son immatriculation ou numéro de
+série, son chantier d'affectation, son statut, son responsable, ses heures de
+fonctionnement, son énergie, son coût journalier, la date de son dernier contrôle et de
+sa prochaine visite, son assurance et des notes d'entretien. Les échéances de visite à
+30 jours et les engins en panne ou en maintenance sont signalés dans les indicateurs.
+La liste respecte le filtre **Chantier**. Deux impressions sont disponibles : la
+**fiche d'un engin** (depuis les actions de la ligne) et le **parc complet** avec le
+détail de chaque engin. Les engins font partie de la sauvegarde JSON.
 
 La page **Stock & fournitures** est organisée en **sous-onglets par famille de
 matériaux** : *Ciment*, *Tout-venant*, *Briques*, *Treillis soudé*, *Sable* et *Divers*.
@@ -167,7 +179,7 @@ les données du navigateur.
 - **Recharger la démonstration** : remet le jeu de données d'exemple.
 - **Remettre à zéro** : supprime définitivement toutes les données saisies (chantiers,
   tâches, stock, mouvements, devis, commandes, décomptes, personnel, essais béton,
-  documents). L'identité de l'entreprise, le logo et le verrouillage sont conservés.
+  documents, engins). L'identité de l'entreprise, le logo et le verrouillage sont conservés.
   Action irréversible, à confirmer.
 
 > Les données restent sur le poste et dans le navigateur utilisé. Vider les données du site
@@ -240,7 +252,7 @@ mot de passe*.
 Chaque onglet de l'application dispose d'un bouton **Imprimer** qui produit une sortie A4
 prête à imprimer ou à enregistrer en PDF : tableau de bord, chantiers, planning, avancement,
 fournisseurs, stock (avec le sous-onglet actif), bons de commande, devis, décomptes, personnel,
-sous-traitants, situations, essais béton, documentation, fiche chantier et fiche entreprise.
+sous-traitants, situations, essais béton, documentation, rapport quotidien, engins, fiche chantier et fiche entreprise.
 Les listes sont imprimées telles qu'affichées (recherche, filtre chantier, sous-onglet et tri
 en cours), avec les totaux correspondants. Les documents individuels (devis, bon de commande,
 décompte, situation sous-traitant, fiche chantier) conservent leur propre bouton d'impression.
@@ -274,6 +286,8 @@ GestionChantierWeb/
    ├─ views-devis.js        Devis et décomptes clients
    ├─ views-st.js           Sous-traitants, situations ST, paramètres et sauvegarde
    ├─ views-qualite.js      Essais béton : prélèvements, résultats 7/28 jours, conformité
+   ├─ views-rapports.js     Rapports quotidiens (journal de chantier)
+   ├─ views-engins.js       Gestion des engins (parc, affectation, visites)
    └─ boot.js               Navigation, filtre chantier, routage et initialisation
 ```
 
@@ -292,20 +306,24 @@ Compatible avec les navigateurs récents (Chrome, Edge, Firefox).
 
 ---
 
-Version 1.4.8 — ChantierPro · SOSMAJED · Gestion de chantier BTP
+Version 1.4.9 — ChantierPro · SOSMAJED · Gestion de chantier BTP
 
 
 ---
 
 ## Application mobile (APK)
 
-Une version Android est disponible : **`JawadProjet.apk`**. Elle embarque
-l'int?gralit? du site : elle fonctionne donc **hors ligne**, sans acc?s ?
-Internet et sans d?pendre du site publi? sur GitHub Pages.
+Une version Android est disponible : **`ChantierPro-1.4.9.apk`**
+(également copiée sur le Bureau). Elle embarque l'intégralité du site 1.4.9,
+y compris les onglets **Rapport quotidien** et **Gestion des engins** : elle fonctionne donc **hors ligne**,
+sans accès à Internet et sans dépendre du site publié en ligne.
 
-- Copier `JawadProjet.apk` sur le t?l?phone, puis l'ouvrir pour l'installer
+- L'icône de l'application et le logo du site utilisent **`SOS.jpg`** (logo fourni, conservé entier sur fond blanc pour l'icône carrée).
+- Copier `ChantierPro-1.4.9.apk` sur le téléphone, puis l'ouvrir pour l'installer
   (autoriser l'installation depuis des sources inconnues).
-- Les donn?es restent dans le t?l?phone et sont conserv?es lors des mises ? jour.
-- Pour reconstruire l'APK apr?s une modification du site :
+- L'application s'appelle **SOSMAJED · ChantierPro**. Les données restent dans le
+  téléphone et sont conservées lors des mises à jour (identifiant Android et
+  origine WebView inchangés).
+- Pour reconstruire l'APK après une modification du site :
   `C:\GestionChantierWeb\android\build_apk.bat`.
-- D?tails : `android/README.md`.
+- Détails : `android/README.md`.
