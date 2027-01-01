@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "SOSMAJED · ChantierPro — Gestion de chantier BTP",
-  "short_name": "SOSMAJED",
+  "short_name": "JAWBOPRO",
   "description": "Suivi de chantier BTP : avancement, planning, rapport quotidien, gestion des engins, devis, commandes, stock, sous-traitants et décomptes.",
   "lang": "fr",
   "dir": "ltr",
@@ -31,3 +31,4 @@
     }
   ]
 }
+
