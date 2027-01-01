@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <div class="app">
@@ -25,7 +25,11 @@
       </div>
 
       <div class="project-card">
-        <p class="project-card-label">Projet</p>
+        <div class="project-card-top">
+          <p class="project-card-label">Projet</p>
+          <button class="btn-inline" id="btnAddProject" type="button" title="Ajouter un projet">+ Projet</button>
+        </div>
+        <select id="projectSelect" class="project-select" aria-label="Sélectionner un projet"></select>
         <p class="project-card-name" id="projectName">JNANE EL-MANZAH</p>
         <div class="project-meta">
           <span class="meta-pill" id="projectType">Type F3</span>
@@ -255,6 +259,41 @@
     </div>
   </div>
 
+  <!-- Modal Nouveau Projet -->
+  <div class="modal-overlay" id="projectOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Projet</p>
+          <h3 class="modal-title" id="projectModalTitle">Nouveau projet</h3>
+          <p class="modal-subtitle">Créez un projet de livraison. Vous pourrez ensuite définir le type et le nombre d'appartements par immeuble.</p>
+        </div>
+        <button class="modal-close" id="projectClose" aria-label="Fermer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <form id="projectForm" class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="projectNameInput">Nom du projet</label>
+          <input type="text" id="projectNameInput" class="form-input" placeholder="Ex: JNANE EL-MANZAH" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="projectTypeInput">Type par défaut</label>
+          <input type="text" id="projectTypeInput" class="form-input" placeholder="Ex: F3" value="F3" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="projectGhsInput">Groupes d'habitations (un par ligne)</label>
+          <textarea id="projectGhsInput" class="form-input form-textarea" rows="5" placeholder="Format: GH 11;14;329&#10;GH 12;14;329&#10;(Nom GH;Nombre d'immeubles;Nombre d'appartements)"></textarea>
+          <p class="form-help">Format par ligne : <strong>Nom GH;Nombre d'immeubles;Nombre d'appartements</strong>. Exemple : <code>GH 11;14;329</code></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="projectCancel">Annuler</button>
+          <button type="submit" class="btn btn-primary">Créer le projet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Configuration Immeubles -->
   <div class="modal-overlay" id="configOverlay" aria-hidden="true">
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="configTitle">
@@ -304,6 +343,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
