@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    ChantierPro — SOSMAJED — feuille de styles
    ========================================================= */
 :root {
@@ -71,13 +71,18 @@ body.modal-open { overflow: hidden; }
   border-right: 1px solid rgba(255,255,255,.06);
   padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
   overscroll-behavior: contain;
+  transform: translateX(-100%);
+  transition: transform .22s ease;
+  box-shadow: 0 0 60px rgba(0,0,0,.35);
 }
+body.nav-open .sidebar { transform: none; }
+body.nav-open { overflow: hidden; }
 .sidebar-close {
-  display: none; position: absolute; top: 14px; right: 10px;
+  display: inline-grid; position: absolute; top: 14px; right: 10px;
   color: #94a3b8; font-size: 24px; line-height: 1;
 }
 .sidebar-close:hover { background: rgba(255,255,255,.09); color: #fff; }
-.sidebar .sidebar-close { display: none; }
+.sidebar .sidebar-close { display: inline-grid; }
 .brand {
   display: flex; align-items: center; gap: 12px; padding: 22px 20px 18px;
 }
@@ -119,7 +124,8 @@ body.modal-open { overflow: hidden; }
 .sidebar-foot a { color: #94a3b8; }
 .sidebar-foot a:hover { color: var(--accent); }
 
-.main { margin-left: var(--sidebar-w); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.main { margin-left: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.nav-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.38); z-index: 55; }
 .topbar {
   position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 16px;
   padding: 14px 28px; background: rgba(243,245,249,.88); backdrop-filter: blur(10px);
@@ -143,7 +149,7 @@ body.modal-open { overflow: hidden; }
 .filter-select { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0 6px 0 11px; height: 38px; }
 .filter-select span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted-2); font-weight: 700; }
 .filter-select select { border: 0; background: transparent; padding: 0 22px 0 0; height: 36px; max-width: 260px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
-.menu-toggle { display: none; }
+.menu-toggle { display: inline-grid; }
 .view { padding: 24px 28px 70px; max-width: 1560px; width: 100%; margin: 0 auto; }
 .view-body { display: flex; flex-direction: column; gap: 16px; }
 
@@ -170,7 +176,7 @@ body.modal-open { overflow: hidden; }
 }
 .icon-btn:hover { background: #eef2f8; color: var(--ink); }
 .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
-.topbar .menu-toggle { display: none; }
+.topbar .menu-toggle { display: inline-grid; }
 .link { color: var(--accent-2); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
 .link:hover { color: #92400e; }
 .pill { background: var(--slate-soft); color: var(--ink-2); border-radius: 20px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
@@ -623,6 +629,7 @@ select.input { cursor: pointer; }
 @media (max-width: 1080px) {
   .sidebar { width: min(86vw, 320px); transform: translateX(-100%); transition: transform .22s ease; box-shadow: 0 0 60px rgba(0,0,0,.4); }
   body.nav-open .sidebar { transform: none; }
+body.nav-open { overflow: hidden; }
   body.nav-open { overflow: hidden; }
   .sidebar-close { display: inline-grid; }
   .sidebar .sidebar-close { display: inline-grid; }
@@ -863,3 +870,8 @@ select.input { cursor: pointer; }
   .livraison-embed-wrap { min-height: 78vh; }
   .livraison-embed-frame { min-height: 78vh; height: 78vh; }
 }
+
+/* Topbar filter disabled state */
+.filter-select.is-disabled { opacity: .55; cursor: not-allowed; }
+.filter-select.is-disabled select { cursor: not-allowed; }
+
