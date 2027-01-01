@@ -858,8 +858,9 @@ select.input { cursor: pointer; }
 /* Livraison appartements (embed) */
 .livraison-embed-card { padding: 0; overflow: hidden; }
 .livraison-embed-card .card-h { padding: 18px 20px; border-bottom: 1px solid var(--line, #e5e7eb); align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-.livraison-embed-wrap { width: 100%; min-height: 72vh; background: #f5f7f6; }
-.livraison-embed-frame { width: 100%; min-height: 78vh; height: calc(100vh - 220px); border: 0; display: block; background: #f5f7f6; }
+.livraison-embed-wrap { width: 100%; min-height: calc(100vh - 170px); background: #f5f7f6; }
+.livraison-embed-frame { width: 100%; min-height: calc(100vh - 170px); height: calc(100vh - 170px); border: 0; display: block; background: #f5f7f6; }
 @media (max-width: 900px) {
-  .livraison-embed-frame { min-height: 72vh; height: 72vh; }
+  .livraison-embed-wrap { min-height: 75vh; }
+  .livraison-embed-frame { min-height: 75vh; height: 75vh; }
 }
