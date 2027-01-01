@@ -165,6 +165,15 @@
     quick.style.display = (!readOnly && view.onNew && !view.hideQuick) ? '' : 'none';
     quick.onclick = function () { if (readOnly) { App.cloud.ensureWrite('Créer'); return; } if (view.onNew) view.onNew(); };
 
+    const chantierFilter = $('#chantierFilter');
+    const chantierFilterWrap = chantierFilter ? chantierFilter.closest('.filter-select') : null;
+    const disableChantierFilter = route === 'livraisonAppartements';
+    if (chantierFilter) chantierFilter.disabled = disableChantierFilter;
+    if (chantierFilterWrap) {
+      chantierFilterWrap.classList.toggle('is-disabled', disableChantierFilter);
+      chantierFilterWrap.title = disableChantierFilter ? 'Filtre chantier non disponible pour cet onglet' : 'Filtrer par chantier';
+    }
+
     populateChantierFilter();
     const container = $('#view');
     container.innerHTML = '';
