@@ -171,7 +171,40 @@
     }
   }
 
+  function getHostApp() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.App && window.parent.App.db) return window.parent.App;
+    } catch (e) {}
+    return null;
+  }
+
   function loadStore() {
+    const host = getHostApp();
+    if (host) {
+      try {
+        const data = host.db.data || {};
+        const embedded = data.livraisonProjets;
+        if (embedded && Array.isArray(embedded.projects) && embedded.projects.length) {
+          const projects = embedded.projects.map((p, i) => normalizeProject(p, p.id || `p${i + 1}`));
+          const currentProjectId = projects.some(p => p.id === embedded.currentProjectId) ? embedded.currentProjectId : projects[0].id;
+          return { version: 2, currentProjectId, projects };
+        }
+        // migrate from localStorage into host db if present
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length) {
+            const projects = parsed.projects.map((p, i) => normalizeProject(p, p.id || `p${i + 1}`));
+            const currentProjectId = projects.some(p => p.id === parsed.currentProjectId) ? parsed.currentProjectId : projects[0].id;
+            return { version: 2, currentProjectId, projects };
+          }
+        }
+      } catch (e) { console.warn('Chargement store hôte impossible', e); }
+      const legacy = migrateLegacy();
+      const first = legacy || normalizeProject(clone(DEFAULT_PROJECT), DEFAULT_PROJECT.id);
+      return { version: 2, currentProjectId: first.id, projects: [first] };
+    }
+
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
@@ -192,6 +225,20 @@
   }
 
   function saveStore() {
+    const host = getHostApp();
+    if (host) {
+      try {
+        host.db.data = host.db.data || {};
+        host.db.data.livraisonProjets = store;
+        if (typeof host.db.persist === 'function') host.db.persist();
+        else { localStorage.setItem('chantierpro_web_v1', JSON.stringify(host.db.data)); }
+        // also keep a local fallback copy
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+        return;
+      } catch (e) {
+        console.warn('Sauvegarde hôte impossible, fallback local.', e);
+      }
+    }
     localStorage.setItem(STORE_KEY, JSON.stringify(store));
   }
 
@@ -814,4 +861,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
 
