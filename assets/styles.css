@@ -84,13 +84,15 @@ body.nav-open { overflow: hidden; }
 .sidebar-close:hover { background: rgba(255,255,255,.09); color: #fff; }
 .sidebar .sidebar-close { display: inline-grid; }
 .brand {
-  display: flex; align-items: center; gap: 12px; padding: 22px 20px 18px;
+  display: flex; align-items: center; justify-content: center; gap: 12px; padding: 24px 20px 20px;
 }
 .brand-logo {
   width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
   color: #111; background: linear-gradient(140deg, #fbbf24, #f59e0b);
   box-shadow: 0 8px 20px rgba(245, 158, 11, .3);
 }
+.brand-logo.brand-logo-large { width: 64px; height: 64px; border-radius: 18px; }
+.brand-logo.brand-logo-large svg { width: 38px; height: 38px; }
 .brand-logo.has-image { width: auto; max-width: 136px; padding: 4px 8px; background: #fff; }
 .brand-img { display: block; max-width: 120px; max-height: 32px; object-fit: contain; }
 .brand-txt { display: flex; flex-direction: column; line-height: 1.15; }
