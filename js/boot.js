@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    ChantierPro — SOSMAJED — démarrage, navigation et barre supérieure
    ========================================================= */
 (function () {
@@ -152,7 +152,7 @@
 
     $('#pageTitle').textContent = title;
     $('#pageSub').textContent = subtitle;
-    document.title = 'ChantierPro — SOSMAJED — ' + title;
+    document.title = 'JAWBOPRO - SOSMAJED - ' + title;
     applyBanner();
 
     const rawRoute = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'dashboard';
@@ -281,3 +281,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
